@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generate} from '../public/engine.js';
+import {fitPortfolio} from '../public/glm.js';
+const d=generate(),m=fitPortfolio(d);
+test('time split avoids 2026 incomplete observations and uses 2025 holdout',()=>{assert.equal(m.training.policies,6000);assert.equal(m.validation.policies,2000);assert.deepEqual(m.training.years,[2022,2023,2024]);assert.equal(m.validation.year,2025);assert.equal(m.predictions.length,2000)});
+test('GLMs converge with finite positive predictions and coefficients',()=>{assert.ok(m.frequency.converged&&m.severity.converged);assert.ok(m.predictions.every(x=>x.frequency>0&&x.severity>0&&Number.isFinite(x.loss)));assert.ok(m.frequency.coefficients.every(x=>Number.isFinite(x.coefficient)))});
+test('portfolio aggregation uses count-weighted severity',()=>{const p=m.portfolio;assert.ok(Math.abs(p.frequency*p.severity-p.purePremium)<1e-8);assert.ok(Math.abs(p.expectedLoss/p.exposure-p.purePremium)<1e-8);assert.ok(Math.abs(m.segments.ageBand.reduce((s,x)=>s+x.exposure,0)-p.exposure)<1e-8)});
+test('holdout deviance is nonnegative and calibration totals reconcile',()=>{const v=m.validation;assert.ok(v.frequency.deviance>=0&&v.severity.deviance>=0);assert.ok(Math.abs(v.calibration.reduce((s,x)=>s+x.predictedLoss,0)-v.predictedLoss)<1e-6);assert.equal(v.calibration.reduce((s,x)=>s+x.actualLoss,0),v.actualLoss)});
+test('no claim leakage from scoring year',()=>{const other=fitPortfolio({...d,claims:d.claims.filter(c=>c.year!==2026)});assert.deepEqual(other.frequency,m.frequency);assert.deepEqual(other.severity,m.severity);assert.deepEqual(other.portfolio,m.portfolio)});
+test('intercept only reproduces historical rates',()=>{const v=fitPortfolio(d,{frequencyFeatures:[],severityFeatures:[]}),p=d.policies.filter(p=>p.year<=2024),c=d.claims.filter(c=>c.year<=2024),exp=p.reduce((s,x)=>s+x.exposure,0);assert.ok(Math.abs(v.portfolio.frequency-c.length/exp)<1e-8);assert.ok(Math.abs(v.portfolio.severity-c.reduce((s,x)=>s+x.amount,0)/c.length)<1e-7);assert.equal(v.frequency.coefficients.length,1)});
+test('known synthetic risk signal has positive young-driver effect',()=>{assert.ok(m.frequency.coefficients.find(x=>x.key==='young').relativity>1)});
+test('reject invalid options',()=>{assert.throws(()=>fitPortfolio(d,{frequencyFeatures:['bad']}));assert.throws(()=>fitPortfolio(d,{ridge:0}));assert.throws(()=>fitPortfolio(d,{targetYear:2040}))});

@@ -18,6 +18,7 @@ jobs:
 
       - run: node --check public/advanced.js && node --check public/advanced-ui.js
       - run: node --check public/glm.js && node --check public/glm-ui.js
+      - run: node --check public/reserving.js && node --check public/reserving-ui.js
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -30,3 +31,18 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/browser-smoke.mjs
+  cloudflare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run deploy:check
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: actuarylab-static-site
+          path: dist/
+          if-no-files-found: error

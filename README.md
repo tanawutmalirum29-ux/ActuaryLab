@@ -1,4 +1,4 @@
-# ActuaryLab v0.3.0
+# ActuaryLab v0.4.0
 
 เว็บจำลองสำนักงานนักคณิตศาสตร์ประกันภัยรถยนต์ภาษาไทย ฝึกวิเคราะห์ข้อมูล คำนวณเบี้ย เงินสำรอง และทำรายงาน โดยใช้ข้อมูลสังเคราะห์ ไม่ใช่ข้อมูลลูกค้าจริงหรือเครื่องมือกำหนดเบี้ยเชิงพาณิชย์
 
@@ -18,11 +18,11 @@ Open http://localhost:8080.
 - Build command: npm run build
 - Build output directory: dist
 - Root directory: repository root; Node.js version 22 (NODE_VERSION=22 if needed).
-- No secrets, databases, or API keys required for v0.1.0.
+- No secrets, databases, or API keys required for the static site. For Pages, use build command npm run build and output dist; or leave the command blank and choose public.
 - The deployed URL is assigned by Cloudflare after successful deployment; the repo does not create an account or Pages project itself.
 
 ## Cloudflare Workers (alternative)
-Static assets only; wrangler.jsonc included. Set build command npm run build; deploy command npx wrangler deploy; use a new or existing Workers project connected to this repo. Requires account authorization. Do not use both deployment routes unless desired.
+The connected Cloudflare Worker is named actuarylab. The root wrangler.jsonc publishes public/ directly, so the optional build command is not required. Set deploy command npm run deploy (or npx wrangler deploy), production branch main, root directory repository root. Enable workers.dev and Preview URLs in Settings > Domains & Routes; both are explicitly enabled in Wrangler. The production URL is https://actuarylab.<account-subdomain>.workers.dev — read the actual subdomain from Cloudflare, do not guess. Check /version.json on the deployed host. If the existing Worker name differs, match the configuration to that name. See docs/CLOUDFLARE.md.
 
 ## Workflow
 1. Review portfolio and tasks.
@@ -52,3 +52,7 @@ Static assets only; wrangler.jsonc included. Set build command npm run build; de
 - GLMs are educational, not actuarially certified. Only one holdout, no parameter confidence intervals, no external covariates or actual experience. A 2026–2030 target extrapolates year effect if selected. Only 2027 model results can be applied to the Pricing scenario.
 
 - CI includes Chromium browser smoke tests on desktop and mobile, covering all views and key workflows. Playwright is installed only in CI; production assets remain dependency-free.
+
+## v0.4.0 — Cloudflare deployment and advanced reserving
+- Source static assets deploy without relying on an optional build step. Enable Workers development and preview routes; provide public/version.json, pinned Wrangler deployment script, dry-run CI and downloadable static-site CI artifact. This does not provision or modify account-level Cloudflare settings.
+- Compare Chain Ladder with Bornhuetter–Ferguson using an independently selected expected ultimate loss ratio and earned premium, optional tail factor, and IBNR-only stress. Includes per-year development, ultimate/IBNR and export. Original no-tail Chain Ladder exercise remains unchanged.

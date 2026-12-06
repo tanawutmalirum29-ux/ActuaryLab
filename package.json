@@ -1,12 +1,14 @@
 {
   "name": "actuarylab",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
     "build": "node scripts/build.mjs",
-    "start": "npx serve public"
+    "start": "npx serve public",
+    "deploy": "npx --yes wrangler@4.102.0 deploy",
+    "deploy:check": "npx --yes wrangler@4.102.0 deploy --dry-run --outdir .wrangler/deploy-check"
   },
   "engines": {
     "node": ">=20"

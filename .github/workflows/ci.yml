@@ -14,11 +14,7 @@ jobs:
           node-version: '22'
       - run: npm test
       - run: npm run build
-      - run: node --check public/app.js
-
-      - run: node --check public/advanced.js && node --check public/advanced-ui.js
-      - run: node --check public/glm.js && node --check public/glm-ui.js
-      - run: node --check public/reserving.js && node --check public/reserving-ui.js
+      - run: for f in public/*.js; do node --check "$f"; done
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

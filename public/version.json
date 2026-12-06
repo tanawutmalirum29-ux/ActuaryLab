@@ -1,6 +1,8 @@
 {
   "name": "ActuaryLab",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "status": "ready",
-  "deployment": "static"
+  "deployment": "static",
+  "workspace": "empty-by-default",
+  "dataProcessing": "browser-memory-only"
 }

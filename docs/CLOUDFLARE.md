@@ -14,3 +14,6 @@ The repository cannot configure your account-level subdomain, authorize the GitH
 Framework None; branch main; root repository root; build command npm run build; output dist. Alternatively no build and output public. A Pages project receives its own pages.dev URL after deploy, which is different from workers.dev. Do not use Workers deploy command for Pages. The root Wrangler file is Workers-specific (no pages_build_output_dir); the Pages dashboard owns settings. GitHub Actions' static-site artifact can also be used for a new Direct Upload Pages project if needed; this does not update an existing Git-integrated project.
 
 References: https://developers.cloudflare.com/workers/configuration/routing/workers-dev/ ; https://developers.cloudflare.com/workers/ci-cd/builds/configuration/ ; https://developers.cloudflare.com/workers/ci-cd/builds/troubleshoot/ ; https://developers.cloudflare.com/pages/get-started/git-integration/
+
+## Privacy
+This public Worker serves the application but is not an approved employer data environment. The workspace processes anonymized input files in browser memory; no account login or data upload is implemented. For confidential information, use an employer-controlled deployment and reviewed release, not this public host.

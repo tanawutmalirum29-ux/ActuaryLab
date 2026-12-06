@@ -1,4 +1,4 @@
-# ActuaryLab v0.2.0
+# ActuaryLab v0.3.0
 
 เว็บจำลองสำนักงานนักคณิตศาสตร์ประกันภัยรถยนต์ภาษาไทย ฝึกวิเคราะห์ข้อมูล คำนวณเบี้ย เงินสำรอง และทำรายงาน โดยใช้ข้อมูลสังเคราะห์ ไม่ใช่ข้อมูลลูกค้าจริงหรือเครื่องมือกำหนดเบี้ยเชิงพาณิชย์
 
@@ -36,7 +36,7 @@ Static assets only; wrangler.jsonc included. Set build command npm run build; de
 - The app is dependency-free vanilla ES modules with responsive Thai UI. Local browser storage, no login or shared database; exported JSON is for backup/inspection, not yet importable. Data is generated deterministically in browser.
 - Exposure is fractional policy-year; at most one historical claim per policy; only reported claims as of valuation are visible. Historical generator is intentionally simplified, not a calibrated model. The reserve triangle does not model case estimate revisions or tail factors. Reported frequency is not ultimate.
 - Simulation does not model customer response to premium, multiple products, taxes, reinsurance or capital. Expense and exposure are user-controlled assumptions. The random claims process is independent of the user's frequency and severity forecast. Task grading checks numeric answers and report submission, not qualitative reasoning.
-- Roadmap: D1 and authentication; GLM frequency/severity fitting; advanced reserving; multiple years, portfolio response and capital; restore workspace backup; browser E2E tests.
+- Roadmap: D1 and authentication; advanced reserving; multiple years, portfolio response and capital; restore workspace backup; broader browser coverage.
 
 
 ## v0.2.0 — Data quality and Monte Carlo
@@ -44,3 +44,11 @@ Static assets only; wrangler.jsonc included. Set build command npm run build; de
 - Required policies columns: id,year,exposure,premium. Required claims: id,policy,year,reportYear,amount,paid. Claims may contain only the header for a zero-claim portfolio.
 - Monte Carlo: compound Poisson–Gamma annual loss; independent claim count and severities, fixed premium and expenses; 100–10,000 replications per scenario, seed, severity coefficient of variation, frequency/severity stress. Output: expected losses, profit distribution, loss probability, VaR and empirical upper-tail ES. Results can be exported, not stored permanently. These are simplified simulation statistics, not regulatory capital requirements.
 - Browser-only; no Cloudflare secrets or D1 yet. Data import does not change original portfolio. Applying imported aggregates changes only Pricing assumptions. Simulation is conditional on assumptions rather than calibrated from actual insurance data.
+
+## v0.3.0 — Actuarial modeling
+- Poisson log-link frequency GLM with log-exposure offset, Gamma log-link severity GLM for positive claims. Fisher scoring with backtracking, L2 ridge (intercept excluded). Configurable factors, year effect, penalty and target year. Categorical base: age 25–59, car age 0–9, outside Bangkok, sedan, accident year 2024.
+- Train 2022–24, holdout 2025, forecast using 2026 risk mix. No 2026 claim data enters model training or evaluation. All claims in 2025 are observable by year-end 2026 under the synthetic generator.
+- Compare holdout mean Poisson/Gamma deviance against intercept-only training benchmarks; review actual/expected, calibration and segment relativities. Export coefficients, diagnostics and policy predictions. Apply exposure-weighted frequency and claim-weighted severity to Pricing, resetting frequency/severity trends to avoid double counting.
+- GLMs are educational, not actuarially certified. Only one holdout, no parameter confidence intervals, no external covariates or actual experience. A 2026–2030 target extrapolates year effect if selected. Only 2027 model results can be applied to the Pricing scenario.
+
+- CI includes Chromium browser smoke tests on desktop and mobile, covering all views and key workflows. Playwright is installed only in CI; production assets remain dependency-free.

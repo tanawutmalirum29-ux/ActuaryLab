@@ -1,4 +1,4 @@
-# ActuaryLab v0.1.0
+# ActuaryLab v0.2.0
 
 เว็บจำลองสำนักงานนักคณิตศาสตร์ประกันภัยรถยนต์ภาษาไทย ฝึกวิเคราะห์ข้อมูล คำนวณเบี้ย เงินสำรอง และทำรายงาน โดยใช้ข้อมูลสังเคราะห์ ไม่ใช่ข้อมูลลูกค้าจริงหรือเครื่องมือกำหนดเบี้ยเชิงพาณิชย์
 
@@ -33,7 +33,14 @@ Static assets only; wrangler.jsonc included. Set build command npm run build; de
 6. Write a report tied to a saved model; export workspace JSON.
 
 ## Limitations and next steps
-- First release is dependency-free vanilla ES modules with responsive Thai UI. Local browser storage, no login or shared database; exported JSON is for backup/inspection, not yet importable. Data is generated deterministically in browser.
+- The app is dependency-free vanilla ES modules with responsive Thai UI. Local browser storage, no login or shared database; exported JSON is for backup/inspection, not yet importable. Data is generated deterministically in browser.
 - Exposure is fractional policy-year; at most one historical claim per policy; only reported claims as of valuation are visible. Historical generator is intentionally simplified, not a calibrated model. The reserve triangle does not model case estimate revisions or tail factors. Reported frequency is not ultimate.
 - Simulation does not model customer response to premium, multiple products, taxes, reinsurance or capital. Expense and exposure are user-controlled assumptions. The random claims process is independent of the user's frequency and severity forecast. Task grading checks numeric answers and report submission, not qualitative reasoning.
-- Roadmap: CSV import/validation and dirty data exercises; D1 and authentication; GLM Poisson/Gamma; advanced reserving; multiple years, portfolio response, stress testing and capital; restore workspace backup; browser E2E tests.
+- Roadmap: D1 and authentication; GLM frequency/severity fitting; advanced reserving; multiple years, portfolio response and capital; restore workspace backup; browser E2E tests.
+
+
+## v0.2.0 — Data quality and Monte Carlo
+- Data Quality Lab: separate sandbox, editable CSV and file uploads, deliberately dirty training dataset, validation of schema, missing/invalid values, duplicates, referential integrity, valuation dates and amounts. Supports up to 20,000 records and 2 MB per file (parser also limits character count). Extra columns are ignored; IDs must be ASCII identifiers. Corrected data stays in session memory and may be exported or explicitly applied to pricing.
+- Required policies columns: id,year,exposure,premium. Required claims: id,policy,year,reportYear,amount,paid. Claims may contain only the header for a zero-claim portfolio.
+- Monte Carlo: compound Poisson–Gamma annual loss; independent claim count and severities, fixed premium and expenses; 100–10,000 replications per scenario, seed, severity coefficient of variation, frequency/severity stress. Output: expected losses, profit distribution, loss probability, VaR and empirical upper-tail ES. Results can be exported, not stored permanently. These are simplified simulation statistics, not regulatory capital requirements.
+- Browser-only; no Cloudflare secrets or D1 yet. Data import does not change original portfolio. Applying imported aggregates changes only Pricing assumptions. Simulation is conditional on assumptions rather than calibrated from actual insurance data.

@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseCSV,validatePortfolio,simulateRisk} from '../public/advanced.js';
+import {generate,csv} from '../public/engine.js';
+const p='id,year,exposure,premium\nP1,2026,1,4000\nP2,2026,0.5,2000',c='id,policy,year,reportYear,amount,paid\nC1,P1,2026,2026,1000,500';
+const a={exposure:10000,frequency:.08,severity:30000,trend:0,frequencyTrend:0,expense:1000,premium:4000,target:.15};
+test('CSV quotes, escaped quotes, newlines and BOM',()=>{assert.deepEqual(parseCSV('\ufeffa,b\r\n"a,b","a""b"\r\n"line\nnext",z').rows.map(x=>x.cells),[['a,b','a"b'],['line\nnext','z']])});
+test('CSV errors',()=>{for(const x of ['a,a\n1,2','a,b\n"x','a,b\n"x"x,z',''])assert.throws(()=>parseCSV(x))});
+test('valid portfolio',()=>{const d=validatePortfolio(p,c);assert.equal(d.ok,true);assert.equal(d.policies.length,2);assert.equal(d.claims.length,1)});
+test('headers, missing fields and number validation',()=>{assert.equal(validatePortfolio('id,year\nP1,2026',c).ok,false);assert.equal(validatePortfolio(p.replace('4000','0x10'),c).ok,false);assert.equal(validatePortfolio(p+'\nP3,2026,1',c).ok,false)});
+test('duplicate, orphan, reporting cutoff and paid amount',()=>{const d=validatePortfolio(p+'\nP1,2026,1,1000',c+'\nC2,NOPE,2026,2027,100,120');assert.equal(d.ok,false);assert.equal(d.issueCount,4)});
+test('empty claims valid with header',()=>assert.ok(validatePortfolio(p,c.split('\n')[0]).ok));
+test('synthetic exported data roundtrips',()=>{const d=generate(),v=validatePortfolio(csv(d.policies),csv(d.claims));assert.ok(v.ok);assert.equal(v.policies.length,10000);assert.equal(v.claims.length,d.claims.length)});
+test('risk reproducible and histogram reconciles',()=>{const r=simulateRisk(a,{runs:200,seed:42});assert.deepEqual(r,simulateRisk(a,{runs:200,seed:42}));assert.equal(r.histogram.reduce((s,x)=>s+x.count,0),200);assert.ok(r.var95<=r.var99&&r.var99<=r.es99)});
+test('mean loss close to theoretical expected loss',()=>{const r=simulateRisk(a,{runs:2000,seed:12,cv:1});assert.ok(Math.abs(r.meanLoss/r.expectedLoss-1)<.03);assert.equal(r.expectedLoss,24000000)});
+test('small Poisson mean and Gamma variability',()=>{const r=simulateRisk({...a,exposure:20},{runs:4000,seed:7,cv:.5});assert.ok(Math.abs(r.rows.reduce((s,x)=>s+x.count,0)/r.runs-1.6)<.1);assert.ok(Math.abs(r.meanLoss/r.expectedLoss-1)<.08)});
+test('stress increases expected loss',()=>{const r=simulateRisk(a,{runs:100,frequencyStress:.25,severityStress:.2});assert.ok(Math.abs(r.expectedLoss-36000000)<1e-6)});
+test('zero loss and invalid parameters',()=>{const r=simulateRisk({...a,frequency:0},{runs:100});assert.equal(r.meanLoss,0);assert.equal(r.var99,0);assert.equal(r.probLoss,0);assert.throws(()=>simulateRisk(a,{runs:1}));assert.throws(()=>simulateRisk(a,{cv:0}));});
